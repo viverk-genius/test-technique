@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DentalMonitoring test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #0D9E8A;
+    --teal-light: #E6F7F5;
+    --teal-mid: #5CC4B7;
+    --teal-dark: #086B5E;
+    --navy: #0F1E2E;
+    --slate: #3A4D5C;
+    --muted: #6B7E8D;
+    --border: #D8E3E8;
+    --bg: #F4F8FA;
+    --white: #FFFFFF;
+    --amber: #E8940F;
+    --amber-light: #FEF5E4;
+    --red: #D94040;
+    --red-light: #FDEAEA;
+    --green: #1D9E75;
+    --green-light: #E6F7F1;
+    --purple: #6B4FBB;
+    --purple-light: #F0ECFB;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* ── Header ── */
+  .doc-header {
+    background: var(--navy);
+    color: white;
+    padding: 48px 64px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .doc-header::before {
+    content: '';
+    position: absolute;
+    right: -80px; top: -80px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--teal) 0%, transparent 70%);
+    opacity: 0.18;
+  }
+  .doc-header .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal-mid);
+    margin-bottom: 12px;
+  }
+  .doc-header h1 {
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+  .doc-header .meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+  }
+  .doc-header .meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* ── Navigation ── */
+  .toc {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 0 64px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .toc a {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .toc a:hover { color: var(--teal); border-bottom-color: var(--teal); }
+
+  /* ── Layout ── */
+  .container { max-width: 960px; margin: 0 auto; padding: 0 40px; }
+  .section {
+    padding: 56px 0 16px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .section-num {
+    width: 32px; height: 32px;
+    background: var(--teal);
+    color: white;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  /* ── Backlog ── */
+  .epic-block {
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: white;
+  }
+  .epic-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .epic-header:hover { background: var(--bg); }
+  .epic-badge {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .epic-badge.e1 { background: var(--teal-light); color: var(--teal-dark); }
+  .epic-badge.e2 { background: var(--amber-light); color: #7A4D00; }
+  .epic-badge.e3 { background: var(--purple-light); color: #3D2580; }
+  .epic-badge.e4 { background: var(--green-light); color: #0A5C3E; }
+  .epic-title { font-size: 15px; font-weight: 600; flex: 1; }
+  .epic-count { font-size: 12px; color: var(--muted); }
+  .epic-chevron { font-size: 14px; color: var(--muted); transition: transform 0.25s; }
+  .epic-block.open .epic-chevron { transform: rotate(180deg); }
+
+  .us-list { display: none; border-top: 1px solid var(--border); }
+  .epic-block.open .us-list { display: block; }
+
+  .us-item {
+    padding: 12px 20px 12px 52px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: start;
+  }
+  .us-item:last-child { border-bottom: none; }
+  .us-id {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    margin-right: 8px;
+  }
+  .us-text { font-size: 14px; }
+  .us-priority {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .p-high { background: var(--red-light); color: var(--red); }
+  .p-med { background: var(--amber-light); color: #7A4D00; }
+  .p-low { background: var(--green-light); color: var(--green); }
+
+  /* ── User Story détaillée ── */
+  .us-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .us-card-header {
+    background: var(--navy);
+    color: white;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .us-card-header .badge-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .badge {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 4px;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .badge-teal { background: var(--teal); color: white; }
+  .badge-amber { background: var(--amber); color: white; }
+  .badge-story { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9); }
+  .us-card-header h3 { font-size: 17px; font-weight: 600; line-height: 1.35; }
+  .story-est {
+    font-size: 22px; font-weight: 600;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 8px 14px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .story-est small { display: block; font-size: 10px; font-weight: 400; opacity: 0.6; margin-top: 2px; }
+
+  .us-card-body { padding: 24px; }
+  .story-as-a {
+    background: var(--teal-light);
+    border-left: 3px solid var(--teal);
+    padding: 14px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--teal-dark);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .us-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .criteria-list { margin: 0 0 24px; padding: 0; list-style: none; }
+  .criteria-list li {
+    display: flex;
+    gap: 10px;
+    padding: 7px 0;
+    line-height: 1.5;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+  .criteria-list li:last-child { border-bottom: none; }
+  .criteria-list li::before {
+    content: '✓';
+    color: var(--teal);
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .criteria-list.exc li::before { content: '✗'; color: var(--red); }
+  .criteria-list li code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: var(--bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+    display: inline;
+    white-space: nowrap;
+    vertical-align: baseline;
+    line-height: inherit;
+  }
+
+  .scenario-block {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .scenario-block .scenario-title {
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .scenario-block .given { color: var(--purple); }
+  .scenario-block .when { color: var(--amber); }
+  .scenario-block .then { color: var(--green); }
+
+  .tech-note {
+    background: #F0ECFB;
+    border: 1px solid #CFC3F0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--purple);
+    margin-bottom: 10px;
+  }
+  .tech-note strong { color: #3D2580; }
+
+  .wireframe-note {
+    background: var(--amber-light);
+    border: 1px solid #F0C96A;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #5A3800;
+    margin-bottom: 20px;
+  }
+
+  /* ── Maquette ── */
+  .mockup-container {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .phone-frame {
+    width: 280px;
+    background: var(--navy);
+    border-radius: 36px;
+    padding: 12px;
+    box-shadow: 0 20px 60px rgba(15,30,46,0.35);
+  }
+  .phone-screen {
+    background: #0A0A12;
+    border-radius: 26px;
+    overflow: hidden;
+    min-height: 560px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .phone-notch {
+    height: 28px;
+    background: #0A0A12;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .phone-notch-pill {
+    width: 80px; height: 10px;
+    background: #1A1A26;
+    border-radius: 5px;
+  }
+
+  .screen-content { flex: 1; display: flex; flex-direction: column; }
+
+  /* scan screen */
+  .scan-topbar {
+    padding: 10px 16px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .step-indicator {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .step-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+  }
+  .step-dot.active { background: var(--teal); width: 18px; border-radius: 3px; }
+  .step-dot.done { background: var(--teal); opacity: 0.5; }
+  .topbar-label { font-size: 11px; color: rgba(255,255,255,0.5); }
+
+  .scan-viewfinder {
+    flex: 1;
+    background: #0C0C18;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .viewfinder-overlay {
+    position: absolute;
+    inset: 0;
+    border: 28px solid #0A0A12;
+  }
+  .viewfinder-inner {
+    width: 200px; height: 130px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    position: relative;
+    z-index: 1;
+  }
+  .corner {
+    position: absolute;
+    width: 16px; height: 16px;
+    border-color: var(--teal);
+    border-style: solid;
+  }
+  .corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+  .corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; }
+  .corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; }
+  .corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+
+  .ai-feedback-bar {
+    background: rgba(10,10,18,0.95);
+    padding: 12px 16px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .ai-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .ai-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .ai-dot.ok { background: var(--green); }
+  .ai-dot.warn { background: var(--amber); }
+  .ai-dot.err { background: var(--red); }
+  .ai-label { font-size: 12px; color: rgba(255,255,255,0.75); }
+  .ai-label strong { color: white; }
+  .ai-label small { color: rgba(255,255,255,0.4); display: block; font-size: 10px; }
+
+  .capture-btn-area {
+    padding: 12px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: #0A0A12;
+  }
+  .capture-hint { font-size: 10px; color: rgba(255,255,255,0.4); }
+  .capture-btn {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .capture-btn-inner {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: white;
+  }
+
+  /* Review screen */
+  .review-topbar {
+    padding: 10px 16px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .review-title { font-size: 14px; font-weight: 600; color: white; }
+  .photo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 0 12px;
+    flex: 1;
+  }
+  .photo-thumb {
+    border-radius: 8px;
+    background: #1A1A2E;
+    aspect-ratio: 4/3;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .photo-thumb svg { opacity: 0.2; }
+  .thumb-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    padding: 5px;
+  }
+  .thumb-badge {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+  .thumb-badge.ok { background: var(--green); }
+  .thumb-badge.bad { background: var(--red); }
+  .review-issue-bar {
+    background: rgba(217,64,64,0.15);
+    border-top: 1px solid rgba(217,64,64,0.3);
+    padding: 10px 14px;
+    margin: 8px 12px;
+    border-radius: 8px;
+  }
+  .issue-title { font-size: 12px; font-weight: 600; color: #FF7A7A; margin-bottom: 4px; }
+  .issue-text { font-size: 11px; color: rgba(255,255,255,0.6); }
+  .action-btns {
+    display: flex;
+    gap: 8px;
+    padding: 0 12px 14px;
+  }
+  .btn-retry {
+    flex: 1;
+    padding: 10px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-retry.secondary {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.7);
+  }
+
+  .mockup-caption {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* ── Flux schema ── */
+  .flux-container {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 24px;
+    overflow-x: auto;
+  }
+
+  /* ── Definition of Done ── */
+  .dod-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .dod-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .dod-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .dod-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 13px;
+  }
+  .dod-card ul li {
+    padding: 4px 0;
+    padding-left: 18px;
+    position: relative;
+    color: var(--slate);
+  }
+  .dod-card ul li::before {
+    content: '·';
+    position: absolute;
+    left: 4px;
+    color: var(--teal);
+    font-weight: 900;
+  }
+
+  /* ── KPI box ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .kpi-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .kpi-value { font-size: 28px; font-weight: 600; color: var(--teal); line-height: 1.1; }
+  .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ── Footer ── */
+  .doc-footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    margin-top: 64px;
+  }
+
+  /* print-friendly sections */
+  @media (max-width: 700px) {
+    .doc-header { padding: 32px 20px; }
+    .container { padding: 0 16px; }
+    .toc { padding: 0 16px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .dod-grid { grid-template-columns: 1fr; }
+    .mockup-container { flex-direction: column; align-items: center; }
+  }
+
+  /* divider */
+  hr.section-rule {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0 0 0;
+  }
+
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+  .tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+
+<!-- ─────────────────── HEADER ─────────────────── -->
+<header class="doc-header">
+  <div class="eyebrow">Test Product Owner · DentalMonitoring · Viverk Anthonippillai</div>
+  <div class="meta">
+    <span>📅 Mai 2025</span>
+    <span>🎯 Réduire le taux de rejet de scans</span>
+    <span>📱 Mobile App (iOS / Android)</span>
+  </div>
+</header>
+
+<!-- ─────────────────── NAV ─────────────────── -->
+<nav class="toc">
+  <a href="#backlog">Backlog</a>
+  <a href="#us-detail">User Story détaillée</a>
+  <a href="#maquette">Maquette</a>
+  <a href="#flux">Schéma des flux</a>
+</nav>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════════
+     1 — BACKLOG
+═══════════════════════════════════════════════ -->
+<section class="section" id="backlog">
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <h2>Backlog — Product</h2>
+  </div>
+
+  <div class="tag-row">
+    <span class="tag">4 Epics</span>
+    <span class="tag">16 User Stories</span>
+  </div>
+
+  <!-- EPIC 1 -->
+  <div class="epic-block open" onclick="toggleEpic(this)">
+    <div class="epic-header">
+      <span class="epic-badge e1">EPIC 1</span>
+      <span class="epic-title">Feedback en temps réel pendant la capture</span>
+      <span class="epic-count">5 US</span>
+      <span class="epic-chevron">▾</span>
+    </div>
+    <div class="us-list">
+      <div class="us-item">
+        <span><span class="us-id">US-01</span>En tant que patient, je vois en temps réel si mes dents sont assez visibles dans le cadre, pour corriger ma position avant de déclencher la photo.</span>
+        <span class="us-priority p-high">P0</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-02</span>En tant que patient, je reçois une alerte visuelle si une photo prise est floue, afin de la reprendre immédiatement sans quitter l'étape.</span>
+        <span class="us-priority p-high">P0</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-03</span>En tant que patient, je suis alerté si mes aligneurs sont détectés alors qu'ils ne devraient pas l'être (étapes 1, 2, 3), pour éviter un rejet de scan.</span>
+        <span class="us-priority p-high">P0</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-04</span>En tant que patient, je suis alerté si mes aligneurs ne sont pas détectés alors qu'ils devraient l'être (étape 4), pour éviter un rejet de scan.</span>
+        <span class="us-priority p-high">P0</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-05</span>En tant que patient, je vois dans une barre de progression la liste des photos déjà validées pour l'étape en cours, afin de savoir combien il m'en reste.</span>
+        <span class="us-priority p-med">P1</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EPIC 2 -->
+  <div class="epic-block open" onclick="toggleEpic(this)">
+    <div class="epic-header">
+      <span class="epic-badge e2">EPIC 2</span>
+      <span class="epic-title">Révision des photos avant soumission du scan</span>
+      <span class="epic-count">4 US</span>
+      <span class="epic-chevron">▾</span>
+    </div>
+    <div class="us-list">
+      <div class="us-item">
+        <span><span class="us-id">US-06</span>En tant que patient, je peux consulter toutes les photos prises pour une étape avant de valider, avec un résumé des problèmes détectés.</span>
+        <span class="us-priority p-high">P0</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-07</span>En tant que patient, je peux reprendre une photo individuelle jugée non conforme sans recommencer toute l'étape, pour réduire ma frustration.</span>
+        <span class="us-priority p-high">P0</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-08</span>En tant que patient, je vois, photo par photo, quels critères sont satisfaits ou non (dents visibles, netteté, aligneurs), pour comprendre l'erreur.</span>
+        <span class="us-priority p-med">P1</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-09</span>En tant que patient, si toutes les photos de toutes les étapes sont conformes, je peux soumettre le scan directement depuis l'écran de révision finale.</span>
+        <span class="us-priority p-med">P1</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EPIC 3 -->
+  <div class="epic-block open" onclick="toggleEpic(this)">
+    <div class="epic-header">
+      <span class="epic-badge e3">EPIC 3</span>
+      <span class="epic-title">Intégration du modèle d'IA sur appareil</span>
+      <span class="epic-count">4 US</span>
+      <span class="epic-chevron">▾</span>
+    </div>
+    <div class="us-list">
+      <div class="us-item">
+        <span><span class="us-id">US-10</span>En tant que développeur, je peux embarquer le modèle de détection (molaires visibles / aligneurs présents) dans l'app mobile iOS et Android sans dépendance réseau.</span>
+        <span class="us-priority p-high">P0</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-11</span>En tant que développeur, l'inférence du modèle sur une photo est réalisée en moins de 500 ms sur un smartphone milieu de gamme (iPhone 11 / Android équivalent).</span>
+        <span class="us-priority p-high">P0</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-12</span>En tant que product manager, je peux configurer les seuils de confiance du modèle (ex. : score minimum pour valider une photo) via un fichier de configuration sans déploiement.</span>
+        <span class="us-priority p-med">P1</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-13</span>En tant que développeur, les erreurs et scores d'inférence sont loggés côté client pour permettre l'amélioration continue du modèle.</span>
+        <span class="us-priority p-low">P2</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EPIC 4 -->
+  <div class="epic-block open" onclick="toggleEpic(this)">
+    <div class="epic-header">
+      <span class="epic-badge e4">EPIC 4</span>
+      <span class="epic-title">Analytics & monitoring (côté backoffice)</span>
+      <span class="epic-count">3 US</span>
+      <span class="epic-chevron">▾</span>
+    </div>
+    <div class="us-list">
+      <div class="us-item">
+        <span><span class="us-id">US-14</span>En tant que PM, je peux visualiser dans le dashboard le taux de rejet avant/après déploiement de la feature, par version d'app et par type d'erreur.</span>
+        <span class="us-priority p-med">P1</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-15</span>En tant que PM, je peux visualiser le taux de reprise (photo retake) par étape, pour identifier les étapes les plus difficiles pour les patients.</span>
+        <span class="us-priority p-med">P1</span>
+      </div>
+      <div class="us-item">
+        <span><span class="us-id">US-16</span>En tant que PM, je suis alerté si le taux d'abandon de scan dépasse un seuil configurable sur une période glissante de 7 jours.</span>
+        <span class="us-priority p-low">P2</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+<hr class="section-rule">
+
+<!-- ═══════════════════════════════════════════════
+     2 — USER STORY DÉTAILLÉE
+═══════════════════════════════════════════════ -->
+<style>
+  .spec-table { width:100%; border-collapse:collapse; font-size:13px; margin-bottom:24px; }
+  .spec-table th {
+    background: var(--bg); text-align:left; padding:8px 12px;
+    font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--muted); border-bottom:1px solid var(--border);
+  }
+  .spec-table td { padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .spec-table td:first-child { font-weight:500; color:var(--navy); white-space:nowrap; width:200px; }
+  .spec-table td code { font-family:'DM Mono',monospace; font-size:12px; background:var(--bg); padding:1px 5px; border-radius:3px; }
+  .spec-table tr:last-child td { border-bottom:none; }
+  .spec-table .val { color:var(--teal-dark); font-family:'DM Mono',monospace; font-size:12px; font-weight:600; }
+  .spec-table .warn { color:var(--red); font-family:'DM Mono',monospace; font-size:12px; font-weight:600; }
+
+  .state-table { width:100%; border-collapse:collapse; font-size:13px; margin-bottom:24px; }
+  .state-table th { background:var(--bg); padding:8px 12px; text-align:left; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); }
+  .state-table td { padding:9px 12px; border-bottom:1px solid var(--border); font-size:13px; vertical-align:top; }
+  .state-table tr:last-child td { border-bottom:none; }
+  .state-pill { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; }
+  .sp-idle { background:var(--bg); color:var(--muted); border:1px solid var(--border); }
+  .sp-ok { background:var(--green-light); color:var(--green); }
+  .sp-err { background:var(--red-light); color:var(--red); }
+  .sp-warn { background:var(--amber-light); color:#7A4D00; }
+  .sp-lock { background:var(--purple-light); color:var(--purple); }
+
+  .event-block {
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    font-size:13px;
+  }
+  .event-block .event-name {
+    font-family:'DM Mono',monospace;
+    font-size:13px;
+    font-weight:600;
+    color:var(--purple);
+    margin-bottom:6px;
+  }
+  .event-block pre {
+    margin:0;
+    font-family:'DM Mono',monospace;
+    font-size:12px;
+    color:var(--slate);
+    white-space:pre-wrap;
+    line-height:1.6;
+  }
+
+  .zip-block {
+    background:#0F1E2E;
+    border-radius:8px;
+    padding:14px 18px;
+    font-family:'DM Mono',monospace;
+    font-size:12px;
+    color:rgba(255,255,255,0.75);
+    line-height:1.8;
+    margin-bottom:20px;
+  }
+  .zip-block .comment { color:rgba(255,255,255,0.3); }
+  .zip-block .key { color:#5CC4B7; }
+  .zip-block .val { color:#FAC775; }
+
+  .inline-badge {
+    display:inline-block;
+    padding:1px 6px;
+    border-radius:3px;
+    font-size:11px;
+    font-weight:600;
+    font-family:'DM Mono',monospace;
+    background:var(--purple-light);
+    color:var(--purple);
+  }
+</style>
+
+<section class="section" id="us-detail">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <h2>User Story détaillée — US-07</h2>
+  </div>
+
+  <div class="us-card">
+    <div class="us-card-header">
+      <div>
+        <div class="badge-row">
+          <span class="badge badge-teal">EPIC 2</span>
+          <span class="badge badge-story">US-07</span>
+        </div>
+        <h3>Reprise d'une photo individuelle non conforme<br>sans recommencer l'étape entière</h3>
+      </div>
+    </div>
+
+    <div class="us-card-body">
+
+      <div class="story-as-a">
+        <strong>En tant que</strong> patient ayant terminé la capture d'une étape,<br>
+        <strong>je veux</strong> pouvoir sélectionner une photo individuelle jugée non conforme et la reprendre,<br>
+        <strong>afin de</strong> corriger uniquement ce qui pose problème sans perdre les bonnes photos déjà capturées.
+      </div>
+
+      <div class="wireframe-note">
+        💡 <strong>Contexte :</strong> Aujourd'hui, toute photo refusée oblige le patient à recommencer l'intégralité du scan. Cette US permet une reprise chirurgicale photo par photo, à l'intérieur d'une étape, <em>avant</em> que le ZIP de cette étape soit soumis au serveur.
+      </div>
+
+      <!-- ──────────────────────────────────────── -->
+      <p class="us-section-title">1 · Format & contraintes des photos</p>
+
+      <table class="spec-table">
+        <thead><tr><th>Paramètre</th><th>Valeur attendue</th><th>Justification / source</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Format fichier</td>
+            <td><span class="val">JPEG (.jpg)</span></td>
+            <td>Format attendu par l'API upload existante et par le modèle embarqué. Pas de PNG, HEIC ou WebP.</td>
+          </tr>
+          <tr>
+            <td>Résolution de capture</td>
+            <td><span class="val">1920 × 1440 px</span> (ratio 4:3)</td>
+            <td>Résolution minimale pour permettre au modèle de détecter les molaires. Sur iOS, utiliser <code>AVCaptureSessionPresetPhoto</code> puis redimensionner. Sur Android, cibler <code>ImageCapture</code> à 3 MP minimum.</td>
+          </tr>
+          <tr>
+            <td>Résolution du thumbnail (galerie)</td>
+            <td><span class="val">320 × 240 px</span></td>
+            <td>Générée on-device à partir de la photo originale, uniquement pour l'affichage dans la galerie. Ne jamais envoyer le thumbnail au serveur.</td>
+          </tr>
+          <tr>
+            <td>Qualité de compression JPEG</td>
+            <td><span class="val">quality = 0.85</span> (échelle 0–1)</td>
+            <td>Paramètre utilisé lors du <code>compressToJpeg()</code> avant insertion dans le ZIP. Ne pas descendre sous 0.80 — en dessous, le modèle perd en précision sur les détails des molaires.</td>
+          </tr>
+          <tr>
+            <td>Taille fichier maximale par photo</td>
+            <td><span class="warn">≤ 3 MB</span> après compression</td>
+            <td>Contrainte API upload. Si après compression quality=0.85 la photo dépasse 3 MB, réduire la résolution à 1280 × 960 px et recompresser. Logger l'événement <code>photo_downscaled</code> en analytics.</td>
+          </tr>
+          <tr>
+            <td>Taille fichier minimale par photo</td>
+            <td><span class="warn">≥ 50 KB</span></td>
+            <td>En dessous de ce seuil, la photo est vraisemblablement corrompue ou entièrement noire. Rejeter immédiatement avec le motif <code>CORRUPT_FILE</code> sans appel au modèle.</td>
+          </tr>
+          <tr>
+            <td>Espace colorimétrique</td>
+            <td><span class="val">sRGB</span></td>
+            <td>Le modèle a été entraîné sur des images sRGB. Sur iOS, désactiver le wide color sur la capture si l'appareil le supporte (paramètre <code>automaticallyAdjustsVideoHDREnabled = false</code>).</td>
+          </tr>
+          <tr>
+            <td>Orientation EXIF</td>
+            <td><span class="val">Orientation = 1 (Normale)</span></td>
+            <td>Avant insertion dans le ZIP, corriger la rotation EXIF et ré-encoder la photo en orientation physique correcte. Ne pas laisser l'orientation dans les métadonnées EXIF sans correction — le modèle n'interprète pas l'orientation EXIF.</td>
+          </tr>
+          <tr>
+            <td>Métadonnées EXIF conservées</td>
+            <td>Supprimer toutes sauf : <code>DateTimeOriginal</code>, <code>Make</code>, <code>Model</code></td>
+            <td>Conformité RGPD : supprimer la géolocalisation GPS et les données de l'utilisateur dans les EXIF avant de stocker en mémoire ou envoyer.</td>
+          </tr>
+          <tr>
+            <td>Nommage des fichiers dans le ZIP</td>
+            <td><span class="val">step{N}_photo{M}.jpg</span><br>ex. : <code>step1_photo2.jpg</code></td>
+            <td>N = numéro d'étape (1–4), M = index de photo dans l'étape (1–n). Le serveur parse ce nommage pour associer chaque photo à sa position. Ne pas utiliser de noms génériques (<code>IMG_1234.jpg</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- ──────────────────────────────────────── -->
+      <p class="us-section-title">2 · Structure du ZIP par étape</p>
+
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Chaque étape produit un ZIP indépendant envoyé au serveur. Le ZIP est assemblé en mémoire (pas sur le filesystem) et soumis en une seule requête multipart.</p>
+
+      <div class="zip-block">
+        <span class="comment"># Structure attendue du ZIP pour l'étape 1 (exemple avec 4 photos)</span><br>
+        <span class="key">step1.zip</span><br>
+        &nbsp;&nbsp;├── <span class="val">step1_photo1.jpg</span> &nbsp;<span class="comment"># 1920×1440, ≤ 3 MB, sRGB, EXIF purgé</span><br>
+        &nbsp;&nbsp;├── <span class="val">step1_photo2.jpg</span> &nbsp;<span class="comment"># idem</span><br>
+        &nbsp;&nbsp;├── <span class="val">step1_photo3.jpg</span> &nbsp;<span class="comment"># idem</span><br>
+        &nbsp;&nbsp;├── <span class="val">step1_photo4.jpg</span> &nbsp;<span class="comment"># idem</span><br>
+        &nbsp;&nbsp;└── <span class="val">metadata.json</span> &nbsp;&nbsp;&nbsp;<span class="comment"># voir contenu ci-dessous</span>
+      </div>
+
+      <div class="zip-block">
+        <span class="comment">// metadata.json — inclus dans chaque ZIP</span><br>
+        {<br>
+        &nbsp;&nbsp;<span class="key">"scan_id"</span>: <span class="val">"&lt;uuid-du-scan&gt;"</span>,<br>
+        &nbsp;&nbsp;<span class="key">"step_id"</span>: <span class="val">1</span>, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 1, 2, 3 ou 4</span><br>
+        &nbsp;&nbsp;<span class="key">"photo_count"</span>: <span class="val">4</span>,<br>
+        &nbsp;&nbsp;<span class="key">"app_version"</span>: <span class="val">"3.12.0"</span>,<br>
+        &nbsp;&nbsp;<span class="key">"device_model"</span>: <span class="val">"iPhone 14 Pro"</span>,<br>
+        &nbsp;&nbsp;<span class="key">"os_version"</span>: <span class="val">"iOS 17.4"</span>,<br>
+        &nbsp;&nbsp;<span class="key">"retake_count"</span>: <span class="val">2</span>, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// nb total de reprises sur cette étape</span><br>
+        &nbsp;&nbsp;<span class="key">"force_submit"</span>: <span class="val">false</span>, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// true si le patient a overridé un avertissement</span><br>
+        &nbsp;&nbsp;<span class="key">"photos"</span>: [<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;{ <span class="key">"filename"</span>: <span class="val">"step1_photo1.jpg"</span>, <span class="key">"conformity"</span>: <span class="val">true</span>, <span class="key">"retakes"</span>: <span class="val">0</span> },<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;{ <span class="key">"filename"</span>: <span class="val">"step1_photo2.jpg"</span>, <span class="key">"conformity"</span>: <span class="val">true</span>, <span class="key">"retakes"</span>: <span class="val">2</span> },<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;{ <span class="key">"filename"</span>: <span class="val">"step1_photo3.jpg"</span>, <span class="key">"conformity"</span>: <span class="val">true</span>, <span class="key">"retakes"</span>: <span class="val">0</span> },<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;{ <span class="key">"filename"</span>: <span class="val">"step1_photo4.jpg"</span>, <span class="key">"conformity"</span>: <span class="val">true</span>, <span class="key">"retakes"</span>: <span class="val">0</span> }<br>
+        &nbsp;&nbsp;]<br>
+        }
+      </div>
+
+      <!-- ──────────────────────────────────────── -->
+      <p class="us-section-title">3 · Contrat d'interface du modèle embarqué</p>
+
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Le modèle est appelé via une fonction synchrone native exposée par le SDK DentalMonitoring. Aucun appel réseau. La photo est passée en mémoire, pas en chemin fichier.</p>
+
+      <div class="zip-block">
+        <span class="comment">// Signature de la fonction d'inférence</span><br>
+        <span class="key">ScanQualityResult</span> <span class="val">analyzePhoto</span>(<br>
+        &nbsp;&nbsp;<span class="key">imageData</span>: <span class="val">Uint8Array</span>, &nbsp;&nbsp;<span class="comment">// JPEG brut en mémoire, max 3 MB</span><br>
+        &nbsp;&nbsp;<span class="key">stepId</span>: <span class="val">1 | 2 | 3 | 4</span> &nbsp;<span class="comment">// détermine si aligneurs attendus ou non</span><br>
+        )<br><br>
+        <span class="comment">// Objet retourné</span><br>
+        <span class="key">ScanQualityResult</span> {<br>
+        &nbsp;&nbsp;<span class="key">molar_visible</span>: <span class="val">boolean</span>, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// true si les molaires sont détectées</span><br>
+        &nbsp;&nbsp;<span class="key">molar_confidence</span>: <span class="val">float</span>, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// score [0.0–1.0], seuil : ≥ 0.70</span><br>
+        &nbsp;&nbsp;<span class="key">aligner_present</span>: <span class="val">boolean</span>, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// true si aligneurs détectés sur les dents</span><br>
+        &nbsp;&nbsp;<span class="key">aligner_confidence</span>: <span class="val">float</span>, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// score [0.0–1.0], seuil : ≥ 0.75</span><br>
+        &nbsp;&nbsp;<span class="key">sharpness_score</span>: <span class="val">float</span>, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// score [0.0–1.0], seuil : ≥ 0.72</span><br>
+        &nbsp;&nbsp;<span class="key">inference_ms</span>: <span class="val">integer</span>, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// durée d'inférence en millisecondes</span><br>
+        &nbsp;&nbsp;<span class="key">error</span>: <span class="val">string | null</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// null si OK, sinon CORRUPT_FILE / MODEL_ERROR</span><br>
+        }
+      </div>
+
+      <table class="spec-table">
+        <thead><tr><th>Critère</th><th>Seuil de validation</th><th>Comportement si échec</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Molaires visibles</td>
+            <td><span class="val">molar_confidence ≥ 0.70</span></td>
+            <td>Afficher message : "Vos dents du fond ne sont pas visibles. Ouvrez un peu plus la bouche."</td>
+          </tr>
+          <tr>
+            <td>Netteté suffisante</td>
+            <td><span class="val">sharpness_score ≥ 0.72</span></td>
+            <td>Afficher message : "Photo floue. Restez immobile pendant la capture."</td>
+          </tr>
+          <tr>
+            <td>Aligneurs absents (étapes 1, 2, 3)</td>
+            <td><span class="val">aligner_present = false</span> OU <span class="val">aligner_confidence &lt; 0.75</span></td>
+            <td>Afficher message : "Retirez vos aligneurs pour cette étape."</td>
+          </tr>
+          <tr>
+            <td>Aligneurs présents (étape 4 uniquement)</td>
+            <td><span class="val">aligner_present = true</span> ET <span class="val">aligner_confidence ≥ 0.75</span></td>
+            <td>Afficher message : "Remettez vos aligneurs pour cette étape."</td>
+          </tr>
+          <tr>
+            <td>Timeout inférence</td>
+            <td><span class="warn">inference_ms &lt; 1 500 ms</span></td>
+            <td>Si l'appel dépasse 1 500 ms, annuler via timeout et logger <code>MODEL_TIMEOUT</code>. Afficher la photo comme "non analysable" avec le message générique "Analyse impossible, réessayez."</td>
+          </tr>
+          <tr>
+            <td>Fichier corrompu</td>
+            <td><span class="warn">error = "CORRUPT_FILE"</span></td>
+            <td>Rejeter la photo, afficher "Photo invalide." sans appeler le modèle. Ne jamais insérer une photo en erreur dans le ZIP.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- ──────────────────────────────────────── -->
+      <p class="us-section-title">4 · États de l'interface et transitions</p>
+
+      <table class="state-table">
+        <thead><tr><th>État</th><th>Nom interne</th><th>Conditions d'entrée</th><th>Comportement UI</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="state-pill sp-idle">GALLERY_IDLE</span></td>
+            <td><code>gallery.idle</code></td>
+            <td>Fin de capture d'une étape, analyse des photos terminée</td>
+            <td>Affiche la grille de photos. Bouton "Valider l'étape" visible. Chaque vignette porte son badge ✓/✗.</td>
+          </tr>
+          <tr>
+            <td><span class="state-pill sp-err">PHOTO_INVALID</span></td>
+            <td><code>photo.invalid</code></td>
+            <td>Au moins une photo a un score sous seuil</td>
+            <td>Bandeau d'alerte rouge en bas : "N photo(s) non conforme(s)". Bouton "Valider" désactivé. Bouton secondaire "Envoyer quand même" visible mais grisé jusqu'à confirmation.</td>
+          </tr>
+          <tr>
+            <td><span class="state-pill sp-warn">RETAKE_CONFIRM</span></td>
+            <td><code>retake.confirm</code></td>
+            <td>Patient appuie sur une photo conforme</td>
+            <td>Bottom sheet avec : titre "Cette photo est déjà conforme", message explicatif, boutons "Oui, reprendre" (destructif) et "Annuler". Tap en dehors = Annuler.</td>
+          </tr>
+          <tr>
+            <td><span class="state-pill sp-idle">RETAKE_CAPTURE</span></td>
+            <td><code>retake.capture</code></td>
+            <td>Patient confirme la reprise d'une photo</td>
+            <td>Caméra relancée en mode plein écran, même interface que la capture initiale. Bandeau contextuel en haut : "Étape {N} — Photo {M}". Bouton "Annuler" en haut à gauche.</td>
+          </tr>
+          <tr>
+            <td><span class="state-pill sp-warn">RETAKE_ANALYZING</span></td>
+            <td><code>retake.analyzing</code></td>
+            <td>Photo capturée, inférence en cours</td>
+            <td>Spinner centré sur la vignette concernée. Toutes les autres vignettes et boutons restent interactifs. Timeout visuel après 1 500 ms → passe à <code>PHOTO_INVALID</code> avec motif <code>MODEL_TIMEOUT</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="state-pill sp-ok">ALL_VALID</span></td>
+            <td><code>gallery.all_valid</code></td>
+            <td>Toutes les photos de l'étape ont leurs scores ≥ aux seuils</td>
+            <td>Bandeau vert : "Toutes les photos sont conformes." Bouton "Valider l'étape" passe en état actif (couleur primaire). Bouton "Envoyer quand même" disparaît.</td>
+          </tr>
+          <tr>
+            <td><span class="state-pill sp-warn">FORCE_SUBMIT_CONFIRM</span></td>
+            <td><code>submit.force_confirm</code></td>
+            <td>Patient appuie sur "Envoyer quand même"</td>
+            <td>Modale bloquante (pas de dismiss au tap extérieur) : "Votre scan risque d'être rejeté et devra être refait. Êtes-vous sûr ?" Boutons : "Confirmer l'envoi" (destructif) et "Continuer à corriger".</td>
+          </tr>
+          <tr>
+            <td><span class="state-pill sp-lock">STEP_LOCKED</span></td>
+            <td><code>step.locked</code></td>
+            <td>ZIP de l'étape soumis avec succès au serveur</td>
+            <td>L'étape disparaît de l'écran de révision ou s'affiche avec un cadenas. Toute interaction sur ses photos est bloquée. État persisté localement dans <code>ScanSessionState</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="state-pill sp-warn">HELP_PERSISTENT</span></td>
+            <td><code>photo.help_persistent</code></td>
+            <td>≥ 3 reprises infructueuses sur la même photo</td>
+            <td>Remplacement du message d'erreur standard par un bloc d'aide contextuel selon le motif : pour <code>sharpness</code> → "Appuyez votre coude contre votre corps pour stabiliser." Pour <code>molar_visible</code> → "Essayez devant un miroir bien éclairé." Pour <code>aligner</code> → instruction spécifique à l'étape.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- ──────────────────────────────────────── -->
+      <p class="us-section-title">5 · Critères d'acceptation fonctionnels</p>
+      <ul class="criteria-list">
+        <li>Après la capture d'une étape, l'écran de révision s'affiche automatiquement et montre toutes les photos de l'étape en grille 2 colonnes, chacune avec son badge ✓/✗ et le ou les motifs d'échec sous la vignette (max 2 lignes de 13px).</li>
+        <li>Le badge de conformité est calculé à partir de 3 critères indépendants : <code>molar_visible</code>, <code>sharpness_score</code> et la règle aligneurs (déterminée par <code>stepId</code>). Une photo est conforme si et seulement si les 3 critères passent leurs seuils respectifs.</li>
+        <li>Un tap sur une vignette non conforme lance directement <code>retake.capture</code> sans confirmation préalable.</li>
+        <li>Un tap sur une vignette conforme affiche <code>retake.confirm</code>. Si le patient confirme, l'ancienne photo est conservée en mémoire tampon jusqu'à ce qu'une nouvelle photo soit validée ou que le patient annule.</li>
+        <li>En cas d'annulation depuis <code>retake.capture</code>, la photo précédente est restaurée dans la galerie avec son état de conformité d'origine. Aucune modification de l'état global.</li>
+        <li>Après une reprise réussie, la vignette se met à jour dans les 500 ms suivant la fin de l'inférence. Le badge passe de ✗ à ✓ ou reste à ✗ selon le nouveau résultat.</li>
+        <li>Le bouton "Valider l'étape" est en état <code>disabled</code> (non appuyable, opacité 40%) tant que l'état n'est pas <code>ALL_VALID</code> ou <code>FORCE_SUBMIT_CONFIRM</code> confirmé.</li>
+        <li>Le nombre de reprises par photo est illimité. L'état <code>HELP_PERSISTENT</code> s'active à partir de la 3e reprise infructueuse sur la même photo (3e photo différente rejetée, pas 3e tap).</li>
+        <li>Les photos validées non modifiées ne sont jamais re-encodées lors de l'assemblage du ZIP. Seules les photos reprises passent par le pipeline de compression/validation EXIF.</li>
+        <li>L'état <code>ScanSessionState</code> (quelles étapes sont soumises) est persisté dans le storage local chiffré de l'app (Keychain iOS / EncryptedSharedPreferences Android) pour survivre à un crash ou une mise en arrière-plan.</li>
+      </ul>
+
+      <!-- ──────────────────────────────────────── -->
+      <p class="us-section-title">6 · Hors périmètre (exclusions explicites)</p>
+      <ul class="criteria-list exc">
+        <li>La reprise de photos d'une étape déjà soumise (état <code>STEP_LOCKED</code>) est impossible depuis n'importe quel écran de l'app.</li>
+        <li>Le modèle embarqué ne remplace pas la validation finale côté serveur. Un scan peut passer la validation on-device et être rejeté par le serveur — c'est normal et attendu.</li>
+        <li>Pas de retouche, recadrage, rotation manuelle ou filtres sur les photos. Uniquement reprise par l'appareil photo.</li>
+        <li>La suppression d'une photo sans reprise (remplacer par "vide") n'est pas possible : chaque slot doit contenir exactement une photo.</li>
+        <li>L'accès à la galerie système de l'appareil (photos existantes) est interdit — toutes les photos doivent être prises en direct depuis l'app.</li>
+      </ul>
+
+      <!-- ──────────────────────────────────────── -->
+      <p class="us-section-title">7 · Scénarios</p>
+
+      <div class="scenario-block">
+        <div class="scenario-title">Scénario 1 — Reprise réussie d'une photo floue</div>
+        <div class="given"><strong>Étant donné que</strong> l'étape 1 est terminée et que la photo n°2 est marquée ✗ (floue)</div>
+        <div class="when"><strong>Quand</strong> le patient tape sur la vignette n°2 et prend une nouvelle photo nette</div>
+        <div class="then"><strong>Alors</strong> la vignette n°2 passe à ✓, et si toutes les autres photos sont conformes, le bouton "Valider l'étape" devient actif</div>
+      </div>
+
+      <div class="scenario-block">
+        <div class="scenario-title">Scénario 2 — Annulation d'une reprise de photo conforme</div>
+        <div class="given"><strong>Étant donné que</strong> la photo n°1 est marquée ✓</div>
+        <div class="when"><strong>Quand</strong> le patient tape dessus puis appuie sur "Annuler" dans la confirmation</div>
+        <div class="then"><strong>Alors</strong> la galerie reste inchangée et la photo n°1 conserve son badge ✓</div>
+      </div>
+
+      <div class="scenario-block">
+        <div class="scenario-title">Scénario 3 — Validation forcée malgré avertissement</div>
+        <div class="given"><strong>Étant donné qu'</strong>une photo reste ✗ après plusieurs reprises</div>
+        <div class="when"><strong>Quand</strong> le patient appuie sur "Envoyer quand même" et confirme</div>
+        <div class="then"><strong>Alors</strong> le ZIP est soumis avec <code>force_submit: true</code> dans le metadata, et l'étape est verrouillée</div>
+      </div>
+
+      <div class="scenario-block">
+        <div class="scenario-title">Scénario 4 — Timeout du modèle</div>
+        <div class="given"><strong>Étant donné que</strong> le patient vient de prendre une photo en reprise</div>
+        <div class="when"><strong>Quand</strong> l'analyse dépasse 1 500 ms sans réponse</div>
+        <div class="then"><strong>Alors</strong> la vignette affiche ✗ avec le message "Analyse impossible. Réessayez." et le patient peut retenter</div>
+      </div>
+
+      <div class="scenario-block">
+        <div class="scenario-title">Scénario 5 — Reprise de session après crash</div>
+        <div class="given"><strong>Étant donné que</strong> le patient a soumis l'étape 1 et que l'app est relancée</div>
+        <div class="when"><strong>Quand</strong> l'app démarre</div>
+        <div class="then"><strong>Alors</strong> l'étape 1 s'affiche comme verrouillée et le patient reprend à l'étape 2 sans recommencer depuis le début</div>
+      </div>
+
+      <!-- ──────────────────────────────────────── -->
+      <p class="us-section-title">8 · Événements analytics</p>
+
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Tous les événements sont envoyés vers le pipeline analytics existant (non bloquants, fire-and-forget).</p>
+
+      <div class="event-block">
+        <div class="event-name">photo_retake_started</div>
+        <pre>{
+  "scan_id": "uuid",
+  "step_id": 1,          // étape concernée (1–4)
+  "photo_index": 2,      // index de la photo dans l'étape (1-based)
+  "attempt_number": 2,   // numéro de tentative pour cette photo (1 = premier retake)
+  "reason": "sharpness | molar_not_visible | aligner_wrong | user_choice",
+  "previous_scores": {   // scores de la photo remplacée
+    "sharpness_score": 0.48,
+    "molar_confidence": 0.82,
+    "aligner_confidence": 0.12
+  }
+}</pre>
+      </div>
+
+      <div class="event-block">
+        <div class="event-name">photo_retake_completed</div>
+        <pre>{
+  "scan_id": "uuid",
+  "step_id": 1,
+  "photo_index": 2,
+  "attempt_number": 2,
+  "result": "success | failure | cancelled",
+  "new_scores": {        // null si result = "cancelled"
+    "sharpness_score": 0.85,
+    "molar_confidence": 0.91,
+    "aligner_confidence": 0.08
+  },
+  "inference_ms": 312
+}</pre>
+      </div>
+
+      <div class="event-block">
+        <div class="event-name">step_submitted</div>
+        <pre>{
+  "scan_id": "uuid",
+  "step_id": 1,
+  "total_retakes": 2,    // nb total de reprises sur l'étape
+  "force_submit": false, // true si override conscient du patient
+  "photos_non_compliant": 0, // nb de photos non conformes au moment de la soumission
+  "zip_size_bytes": 8420000
+}</pre>
+      </div>
+
+      <div class="event-block">
+        <div class="event-name">photo_analysis_error</div>
+        <pre>{
+  "scan_id": "uuid",
+  "step_id": 1,
+  "photo_index": 2,
+  "error_type": "MODEL_TIMEOUT | MODEL_ERROR | CORRUPT_FILE",
+  "inference_ms": 1500   // ou null si fichier corrompu
+}</pre>
+      </div>
+
+      <!-- ──────────────────────────────────────── -->
+      <p class="us-section-title">9 · Notes techniques</p>
+      <div class="tech-note">
+        <strong>Gestion mémoire :</strong> Chaque photo originale (≤ 3 MB) et son backup avant reprise sont maintenus en mémoire vive simultanément pendant <code>retake.capture</code>. Charge maximale simultanée pour une étape de 4 photos = 4 × 3 MB (actives) + 1 × 3 MB (backup de la photo en cours de reprise) = <span style="font-weight:700">15 MB</span>. À libérer immédiatement dès que l'étape passe à <code>STEP_LOCKED</code>.
+      </div>
+      <div class="tech-note">
+        <strong>API upload :</strong> Une fois le ZIP assemblé, il est soumis via <code>POST /api/v2/scans/{scan_id}/steps/{step_id}</code> avec le header <code>Content-Type: multipart/form-data</code> et le champ <code>file</code> = le zip. Réponse attendue : <code>200 { "status": "accepted" }</code>. Sur toute erreur réseau (timeout > 30 s, 5xx), retry automatique 3 fois avec backoff exponentiel (1 s, 2 s, 4 s), puis afficher une erreur non bloquante et permettre au patient de réessayer manuellement. L'étape ne passe pas à <code>STEP_LOCKED</code> tant que le serveur n'a pas répondu 200.
+      </div>
+      <div class="tech-note">
+        <strong>Persistance <code>ScanSessionState</code> :</strong> La structure à persister est : <code>{ scan_id, current_step, steps: [{ step_id, status: "pending|locked", photos: [{ index, path_temp, conformity, retakes }] }] }</code>. Sur iOS : <code>UserDefaults</code> chiffré + Keychain pour <code>scan_id</code>. Sur Android : <code>EncryptedSharedPreferences</code>. Durée de vie : l'état est purgé 72 h après la création du scan ou dès que le scan est soumis en totalité.
+      </div>
+
+      <!-- ──────────────────────────────────────── -->
+      <p class="us-section-title">10 · Definition of Done</p>
+      <div class="dod-grid">
+        <div class="dod-card">
+          <h4>Dev</h4>
+          <ul>
+            <li>Code reviewé et mergé sur <code>main</code></li>
+            <li>Tests unitaires ≥ 80% couverture sur la logique de reprise et l'assemblage ZIP</li>
+            <li>Tests d'intégration : scénarios 1 à 5 couverts</li>
+            <li>Aucune régression sur le flux de scan existant (suite de tests E2E verte)</li>
+            <li>Charge mémoire ≤ 15 MB par étape vérifiée via Instruments / Android Profiler</li>
+          </ul>
+        </div>
+        <div class="dod-card">
+          <h4>QA</h4>
+          <ul>
+            <li>Testé sur iPhone 11, iPhone 14 Pro, Samsung Galaxy A52, Pixel 7</li>
+            <li>Temps d'inférence &lt; 500 ms mesuré sur iPhone 11 (worst case)</li>
+            <li>Cas limites : fichier corrompu, timeout modèle, crash & restore, réseau coupé pendant upload</li>
+            <li>ZIP validé structurellement côté serveur de recette (nommage, metadata.json, EXIF)</li>
+          </ul>
+        </div>
+        <div class="dod-card">
+          <h4>Produit</h4>
+          <ul>
+            <li>Validé par le PM en démo sur device réel (iPhone + Android)</li>
+            <li>Les 4 événements analytics (<code>photo_retake_started</code>, <code>photo_retake_completed</code>, <code>step_submitted</code>, <code>photo_analysis_error</code>) vérifiés dans le dashboard analytics de recette</li>
+            <li>Textes UX validés en FR, EN, DE, ES</li>
+          </ul>
+        </div>
+        <div class="dod-card">
+          <h4>Design</h4>
+          <ul>
+            <li>Conforme aux maquettes Figma v2 (tous les états de la state machine couverts)</li>
+            <li>Taille minimale des touch targets : 44 × 44 pt (iOS) / 48 × 48 dp (Android)</li>
+            <li>Mode sombre supporté sur tous les écrans de la US</li>
+            <li>Messages d'erreur et d'aide conformes à la charte UX Writing</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+<hr class="section-rule">
+
+<!-- ═══════════════════════════════════════════════
+     3 — MAQUETTE
+═══════════════════════════════════════════════ -->
+<section class="section" id="maquette">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <h2>Maquette — US-07 · Révision des photos d'une étape</h2>
+  </div>
+
+  <p style="color:var(--muted);font-size:14px;margin-bottom:28px;">
+    Deux écrans illustrés : <strong>A.</strong> La galerie de révision avec problème détecté &amp; <strong>B.</strong> Le mode reprise photo individuelle.
+  </p>
+
+  <div class="mockup-container">
+
+    <!-- ÉCRAN A : Révision -->
+    <div>
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+          <div class="screen-content">
+            <div class="review-topbar">
+              <span style="font-size:13px;color:rgba(255,255,255,0.4);">← Scan</span>
+              <span class="review-title">Étape 1 — Révision</span>
+              <span style="font-size:13px;color:rgba(255,255,255,0.4);"> </span>
+            </div>
+
+            <!-- Step dots -->
+            <div style="display:flex;justify-content:center;gap:5px;padding:4px 0 10px;">
+              <div class="step-dot done"></div>
+              <div class="step-dot active"></div>
+              <div class="step-dot"></div>
+              <div class="step-dot"></div>
+            </div>
+
+            <div class="photo-grid">
+              <!-- Photo 1 OK -->
+              <div class="photo-thumb" style="background:#12122A;">
+                <svg width="40" height="32" viewBox="0 0 40 32"><path d="M4 28V8c0-2.2 1.8-4 4-4h24c2.2 0 4 1.8 4 4v20c0 2.2-1.8 4-4 4H8c-2.2 0-4-1.8-4-4z" fill="none" stroke="#5CC4B7" stroke-width="1.5"/><circle cx="20" cy="17" r="6" fill="none" stroke="#5CC4B7" stroke-width="1.5"/><circle cx="20" cy="17" r="2" fill="#5CC4B7"/></svg>
+                <div class="thumb-overlay">
+                  <div class="thumb-badge ok" style="color:white;font-size:9px;">✓</div>
+                </div>
+              </div>
+              <!-- Photo 2 BAD -->
+              <div class="photo-thumb" style="background:#200F0F;border:1px solid rgba(217,64,64,0.4);">
+                <svg width="40" height="32" viewBox="0 0 40 32"><path d="M4 28V8c0-2.2 1.8-4 4-4h24c2.2 0 4 1.8 4 4v20c0 2.2-1.8 4-4 4H8c-2.2 0-4-1.8-4-4z" fill="none" stroke="#D94040" stroke-width="1.5"/><line x1="14" y1="12" x2="26" y2="20" stroke="#D94040" stroke-width="1.5"/><line x1="26" y1="12" x2="14" y2="20" stroke="#D94040" stroke-width="1.5"/></svg>
+                <div class="thumb-overlay">
+                  <div class="thumb-badge bad" style="color:white;font-size:9px;">✗</div>
+                </div>
+              </div>
+              <!-- Photo 3 OK -->
+              <div class="photo-thumb" style="background:#0D1820;">
+                <svg width="40" height="32" viewBox="0 0 40 32"><path d="M4 28V8c0-2.2 1.8-4 4-4h24c2.2 0 4 1.8 4 4v20c0 2.2-1.8 4-4 4H8c-2.2 0-4-1.8-4-4z" fill="none" stroke="#5CC4B7" stroke-width="1.5"/><circle cx="20" cy="17" r="6" fill="none" stroke="#5CC4B7" stroke-width="1.5"/><circle cx="20" cy="17" r="2" fill="#5CC4B7"/></svg>
+                <div class="thumb-overlay">
+                  <div class="thumb-badge ok" style="color:white;font-size:9px;">✓</div>
+                </div>
+              </div>
+              <!-- Photo 4 OK -->
+              <div class="photo-thumb" style="background:#0D1820;">
+                <svg width="40" height="32" viewBox="0 0 40 32"><path d="M4 28V8c0-2.2 1.8-4 4-4h24c2.2 0 4 1.8 4 4v20c0 2.2-1.8 4-4 4H8c-2.2 0-4-1.8-4-4z" fill="none" stroke="#5CC4B7" stroke-width="1.5"/><circle cx="20" cy="17" r="6" fill="none" stroke="#5CC4B7" stroke-width="1.5"/><circle cx="20" cy="17" r="2" fill="#5CC4B7"/></svg>
+                <div class="thumb-overlay">
+                  <div class="thumb-badge ok" style="color:white;font-size:9px;">✓</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="review-issue-bar">
+              <div class="issue-title">⚠ 1 photo non conforme</div>
+              <div class="issue-text">Photo 2 — Image floue. Appuyez pour reprendre uniquement cette photo.</div>
+            </div>
+
+            <div class="action-btns">
+              <button class="btn-retry secondary" style="font-size:11px;">Envoyer quand même</button>
+              <button class="btn-retry">📷 Reprendre la photo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="mockup-caption">A. Galerie de révision — 1 photo non conforme</p>
+    </div>
+
+    <!-- ÉCRAN B : Capture reprise -->
+    <div>
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+          <div class="screen-content">
+            <div class="scan-topbar">
+              <span style="font-size:12px;color:rgba(255,255,255,0.45);">← Annuler</span>
+              <div class="step-indicator">
+                <div class="step-dot done"></div>
+                <div class="step-dot active"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+              </div>
+              <span class="topbar-label">Photo 2/4</span>
+            </div>
+
+            <!-- Instruction -->
+            <div style="padding:8px 16px 6px;text-align:center;">
+              <p style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:2px;">Étape 1 · Dents serrées</p>
+              <p style="font-size:13px;font-weight:600;color:white;">Centrez vos dents dans le cadre</p>
+            </div>
+
+            <div class="scan-viewfinder">
+              <div class="viewfinder-overlay"></div>
+              <div class="viewfinder-inner">
+                <div class="corner tl"></div>
+                <div class="corner tr"></div>
+                <div class="corner bl"></div>
+                <div class="corner br"></div>
+              </div>
+
+              <!-- AI feedback overlay inside viewfinder -->
+              <div style="position:absolute;bottom:36px;left:50%;transform:translateX(-50%);background:rgba(10,10,18,0.82);border-radius:8px;padding:7px 12px;min-width:170px;">
+                <div class="ai-row" style="margin-bottom:3px;">
+                  <div class="ai-dot ok"></div>
+                  <span class="ai-label">Dents visibles</span>
+                </div>
+                <div class="ai-row" style="margin-bottom:3px;">
+                  <div class="ai-dot warn"></div>
+                  <span class="ai-label"><strong>Netteté insuffisante</strong><small>Bougez moins vite</small></span>
+                </div>
+                <div class="ai-row">
+                  <div class="ai-dot ok"></div>
+                  <span class="ai-label">Pas d'aligneur ✓</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bubble area -->
+            <div style="height:52px;display:flex;align-items:center;justify-content:center;gap:14px;background:#0A0A12;">
+              <div style="width:18px;height:18px;border-radius:50%;background:rgba(92,196,183,0.15);border:1.5px solid var(--teal-mid);"></div>
+              <div style="width:24px;height:24px;border-radius:50%;background:rgba(92,196,183,0.25);border:2px solid var(--teal-mid);animation:pulse 1.5s ease-in-out infinite;"></div>
+              <div style="width:16px;height:16px;border-radius:50%;background:rgba(92,196,183,0.1);border:1px solid rgba(92,196,183,0.4);"></div>
+            </div>
+
+            <div class="capture-btn-area">
+              <div class="capture-hint">Bougez lentement pour améliorer la netteté</div>
+              <div class="capture-btn"><div class="capture-btn-inner"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="mockup-caption">B. Reprise individuelle — feedback IA en live</p>
+    </div>
+
+  </div>
+
+  <style>
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity:0.6; }
+      50% { transform: scale(1.15); opacity:1; }
+    }
+  </style>
+
+</section>
+<hr class="section-rule">
+
+<!-- ═══════════════════════════════════════════════
+     4 — SCHÉMA DES FLUX
+═══════════════════════════════════════════════ -->
+<section class="section" id="flux">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <h2>Schéma des flux — Processus de scan avec ScanAssist</h2>
+  </div>
+
+  <div class="flux-container">
+    <svg width="100%" viewBox="0 0 860 660" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>Flux du processus de scan avec vérification qualité ScanAssist</title>
+      <desc>Diagramme illustrant les étapes du scan patient, les boucles de reprise photo, la révision finale et la soumission.</desc>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- Legend -->
+      <rect x="20" y="12" width="820" height="36" rx="6" fill="#F4F8FA" stroke="#D8E3E8" stroke-width="0.5"/>
+      <rect x="30" y="22" width="14" height="14" rx="3" fill="#E6F7F5" stroke="#0D9E8A" stroke-width="0.8"/>
+      <text x="50" y="33" font-size="11" fill="#3A4D5C" font-family="DM Sans,sans-serif">Flux principal</text>
+      <rect x="140" y="22" width="14" height="14" rx="3" fill="#FEF5E4" stroke="#E8940F" stroke-width="0.8"/>
+      <text x="160" y="33" font-size="11" fill="#3A4D5C" font-family="DM Sans,sans-serif">Analyse IA (on-device)</text>
+      <rect x="300" y="22" width="14" height="14" rx="3" fill="#FDEAEA" stroke="#D94040" stroke-width="0.8"/>
+      <text x="320" y="33" font-size="11" fill="#3A4D5C" font-family="DM Sans,sans-serif">Boucle reprise</text>
+      <rect x="430" y="22" width="14" height="14" rx="3" fill="#E6F7F1" stroke="#1D9E75" stroke-width="0.8"/>
+      <text x="450" y="33" font-size="11" fill="#3A4D5C" font-family="DM Sans,sans-serif">Upload &amp; serveur</text>
+      <rect x="560" y="22" width="14" height="14" rx="3" fill="#F0ECFB" stroke="#6B4FBB" stroke-width="0.8"/>
+      <text x="580" y="33" font-size="11" fill="#3A4D5C" font-family="DM Sans,sans-serif">Décision</text>
+
+      <!-- ── ROW 1: Démarrage ── -->
+      <!-- START -->
+      <ellipse cx="80" cy="90" rx="52" ry="22" fill="#0F1E2E" stroke="#0F1E2E" stroke-width="0.5"/>
+      <text x="80" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="white" font-family="DM Sans,sans-serif">Démarrer scan</text>
+
+      <line x1="132" y1="90" x2="168" y2="90" stroke="#6B7E8D" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- ÉTAPE N (loop indicator) -->
+      <rect x="170" y="68" width="150" height="44" rx="8" fill="#E6F7F5" stroke="#0D9E8A" stroke-width="0.8"/>
+      <text x="245" y="87" text-anchor="middle" font-size="13" font-weight="600" fill="#086B5E" font-family="DM Sans,sans-serif">Étape N</text>
+      <text x="245" y="103" text-anchor="middle" font-size="11" fill="#0D9E8A" font-family="DM Sans,sans-serif">(1 à 3, ou 4 si aligneurs)</text>
+
+      <line x1="320" y1="90" x2="356" y2="90" stroke="#6B7E8D" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- INSTRUCTION -->
+      <rect x="358" y="68" width="148" height="44" rx="8" fill="#E6F7F5" stroke="#0D9E8A" stroke-width="0.8"/>
+      <text x="432" y="87" text-anchor="middle" font-size="13" font-weight="600" fill="#086B5E" font-family="DM Sans,sans-serif">Instruction</text>
+      <text x="432" y="103" text-anchor="middle" font-size="11" fill="#0D9E8A" font-family="DM Sans,sans-serif">affichée au patient</text>
+
+      <line x1="506" y1="90" x2="542" y2="90" stroke="#6B7E8D" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- CAPTURE BULLE -->
+      <rect x="544" y="68" width="148" height="44" rx="8" fill="#E6F7F5" stroke="#0D9E8A" stroke-width="0.8"/>
+      <text x="618" y="87" text-anchor="middle" font-size="13" font-weight="600" fill="#086B5E" font-family="DM Sans,sans-serif">Capture bulle</text>
+      <text x="618" y="103" text-anchor="middle" font-size="11" fill="#0D9E8A" font-family="DM Sans,sans-serif">photo déclenchée</text>
+
+      <line x1="692" y1="90" x2="728" y2="90" stroke="#6B7E8D" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- ANALYSE IA LIVE -->
+      <rect x="730" y="68" width="108" height="44" rx="8" fill="#FEF5E4" stroke="#E8940F" stroke-width="0.8"/>
+      <text x="784" y="87" text-anchor="middle" font-size="12" font-weight="600" fill="#7A4D00" font-family="DM Sans,sans-serif">Analyse IA</text>
+      <text x="784" y="103" text-anchor="middle" font-size="11" fill="#E8940F" font-family="DM Sans,sans-serif">on-device</text>
+
+      <!-- ── ROW 2: Feedback live ── -->
+      <!-- Arrow down from Analyse IA -->
+      <line x1="784" y1="112" x2="784" y2="148" stroke="#6B7E8D" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- DIAMOND: conforme ? -->
+      <polygon points="784,150 830,185 784,220 738,185" fill="#F0ECFB" stroke="#6B4FBB" stroke-width="0.8"/>
+      <text x="784" y="181" text-anchor="middle" font-size="11" font-weight="600" fill="#3D2580" font-family="DM Sans,sans-serif">Conforme</text>
+      <text x="784" y="196" text-anchor="middle" font-size="11" font-weight="600" fill="#3D2580" font-family="DM Sans,sans-serif">?</text>
+
+      <!-- NON → feedback live → reprendre -->
+      <text x="826" y="200" font-size="10" fill="#D94040" font-family="DM Sans,sans-serif">non</text>
+      <path d="M830 185 L860 185 L860 270 L710 270" fill="none" stroke="#D94040" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+      <!-- FEEDBACK LIVE -->
+      <rect x="544" y="250" width="156" height="44" rx="8" fill="#FDEAEA" stroke="#D94040" stroke-width="0.8"/>
+      <text x="622" y="269" text-anchor="middle" font-size="12" font-weight="600" fill="#D94040" font-family="DM Sans,sans-serif">Feedback live</text>
+      <text x="622" y="285" text-anchor="middle" font-size="11" fill="#D94040" font-family="DM Sans,sans-serif">guidage corrigé</text>
+
+      <!-- feedback → retour capture -->
+      <path d="M622 250 L622 110" fill="none" stroke="#D94040" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <text x="632" y="170" font-size="10" fill="#D94040" font-family="DM Sans,sans-serif">reprendre</text>
+
+      <!-- OUI → photo stockée -->
+      <text x="736" y="218" font-size="10" fill="#1D9E75" font-family="DM Sans,sans-serif">oui</text>
+      <line x1="784" y1="220" x2="784" y2="256" stroke="#1D9E75" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- PHOTO STOCKÉE -->
+      <rect x="710" y="258" width="148" height="44" rx="8" fill="#E6F7F1" stroke="#1D9E75" stroke-width="0.8"/>
+      <text x="784" y="277" text-anchor="middle" font-size="12" font-weight="600" fill="#0A5C3E" font-family="DM Sans,sans-serif">Photo stockée</text>
+      <text x="784" y="293" text-anchor="middle" font-size="11" fill="#1D9E75" font-family="DM Sans,sans-serif">en mémoire locale</text>
+
+      <!-- ── ROW 3: Révision étape ── -->
+      <line x1="784" y1="302" x2="784" y2="338" stroke="#6B7E8D" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- DIAMOND: toutes photos OK ? -->
+      <polygon points="784,340 836,375 784,410 732,375" fill="#F0ECFB" stroke="#6B4FBB" stroke-width="0.8"/>
+      <text x="784" y="371" text-anchor="middle" font-size="10" font-weight="600" fill="#3D2580" font-family="DM Sans,sans-serif">Toutes photos</text>
+      <text x="784" y="385" text-anchor="middle" font-size="10" font-weight="600" fill="#3D2580" font-family="DM Sans,sans-serif">de l'étape OK ?</text>
+
+      <!-- NON → Révision galerie -->
+      <text x="838" y="390" font-size="10" fill="#D94040" font-family="DM Sans,sans-serif">non</text>
+      <path d="M836 375 L880 375 L880 460 L710 460" fill="none" stroke="#D94040" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+      <!-- RÉVISION GALERIE -->
+      <rect x="544" y="438" width="156" height="44" rx="8" fill="#FDEAEA" stroke="#D94040" stroke-width="0.8"/>
+      <text x="622" y="457" text-anchor="middle" font-size="12" font-weight="600" fill="#D94040" font-family="DM Sans,sans-serif">Révision galerie</text>
+      <text x="622" y="473" text-anchor="middle" font-size="11" fill="#D94040" font-family="DM Sans,sans-serif">US-07 reprise photo</text>
+
+      <!-- révision → retour photo stockée (loop) -->
+      <path d="M622 438 L622 375 L732 375" fill="none" stroke="#D94040" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+      <!-- OUI → valider étape -->
+      <text x="732" y="408" font-size="10" fill="#1D9E75" font-family="DM Sans,sans-serif">oui</text>
+      <line x1="784" y1="410" x2="784" y2="446" stroke="#1D9E75" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- VALIDER ÉTAPE -->
+      <rect x="710" y="448" width="148" height="44" rx="8" fill="#E6F7F1" stroke="#1D9E75" stroke-width="0.8"/>
+      <text x="784" y="467" text-anchor="middle" font-size="12" font-weight="600" fill="#0A5C3E" font-family="DM Sans,sans-serif">Étape validée</text>
+      <text x="784" y="483" text-anchor="middle" font-size="11" fill="#1D9E75" font-family="DM Sans,sans-serif">ZIP envoyé serveur</text>
+
+      <!-- ── ROW 4: Suite ── -->
+      <line x1="784" y1="492" x2="784" y2="528" stroke="#6B7E8D" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- DIAMOND: dernière étape ? -->
+      <polygon points="784,530 836,560 784,590 732,560" fill="#F0ECFB" stroke="#6B4FBB" stroke-width="0.8"/>
+      <text x="784" y="556" text-anchor="middle" font-size="10" font-weight="600" fill="#3D2580" font-family="DM Sans,sans-serif">Dernière</text>
+      <text x="784" y="570" text-anchor="middle" font-size="10" font-weight="600" fill="#3D2580" font-family="DM Sans,sans-serif">étape ?</text>
+
+      <!-- NON → boucle vers Étape N+1 -->
+      <text x="838" y="555" font-size="10" fill="#086B5E" font-family="DM Sans,sans-serif">non</text>
+      <path d="M836 560 L880 560 L880 630 L245 630 L245 112" fill="none" stroke="#0D9E8A" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+      <text x="530" y="645" font-size="10" fill="#0D9E8A" font-family="DM Sans,sans-serif">→ Étape suivante (N+1)</text>
+
+      <!-- OUI → Scan terminé -->
+      <text x="730" y="580" font-size="10" fill="#1D9E75" font-family="DM Sans,sans-serif">oui</text>
+      <line x1="732" y1="560" x2="630" y2="560" stroke="#1D9E75" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- SCAN TERMINÉ + RAPPORT -->
+      <rect x="480" y="538" width="148" height="44" rx="8" fill="#0F1E2E" stroke="#0F1E2E" stroke-width="0.5"/>
+      <text x="554" y="557" text-anchor="middle" font-size="12" font-weight="600" fill="white" font-family="DM Sans,sans-serif">Scan terminé</text>
+      <text x="554" y="573" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.6)" font-family="DM Sans,sans-serif">Rapport IA sous 24h</text>
+
+    </svg>
+  </div>
+
+  <p style="font-size:13px;color:var(--muted);margin-top:12px;">
+    Note : Une fois une étape soumise (ZIP envoyé), elle est verrouillée côté serveur et ne peut plus être modifiée. La boucle de reprise (US-07) opère uniquement avant cette soumission.
+  </p>
+</section>
+
+
+</div><!-- end container -->
+
+<footer class="doc-footer">
+  DentalMonitoring · Test Product Owner · Viverk Anthonippillai · Mai 2025
+</footer>
+
+<script>
+function toggleEpic(el) {
+  el.classList.toggle('open');
+}
+</script>
+
+</body>
+</html>
